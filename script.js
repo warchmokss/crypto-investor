@@ -370,6 +370,24 @@ function demoApi(path,body={}){
   game.passiveIncome=game.owned.reduce((sum,id)=>{const a=allAssets.find(x=>x.id===id);return sum+(a?getAssetIncome(a):0)},0);saveDemo();return game;
 }
 const $=id=>document.getElementById(id);
+const loadingTips=[
+ 'Начни с простых нажатий и заработай первые игровые рубли.',
+ 'Покупай бизнесы и получай пассивный доход каждую минуту.',
+ 'Повышай уровень и открывай новые возможности для развития.',
+ 'Собирай автомобили, недвижимость и другие игровые активы.',
+ 'Приглашай друзей и развивай свою виртуальную империю.'
+];
+let loadingTipIndex=0,loadingTipTimer=null;
+function showLoadingScreen(){
+ const screen=$('ciLoadingScreen');if(!screen)return;
+ screen.classList.remove('is-hidden');
+ const tip=$('ciLoadingTip');if(tip)tip.textContent=loadingTips[0];
+ if(!loadingTipTimer)loadingTipTimer=setInterval(()=>{loadingTipIndex=(loadingTipIndex+1)%loadingTips.length;const el=$('ciLoadingTip');if(el)el.textContent=loadingTips[loadingTipIndex];},4500);
+}
+function hideLoadingScreen(){
+ const screen=$('ciLoadingScreen');if(screen)screen.classList.add('is-hidden');
+ if(loadingTipTimer){clearInterval(loadingTipTimer);loadingTipTimer=null;}
+}
 const money=n=>Math.floor(n).toLocaleString('ru-RU');
 const allAssets=Object.values(ASSETS).flat();
 const getAssetIncome=a=>Math.floor(a.income*(1+(game?.propertyLevels?.[a.id]||0)*.25)*2.5);
@@ -377,7 +395,7 @@ const getAssetIncome=a=>Math.floor(a.income*(1+(game?.propertyLevels?.[a.id]||0)
 async function api(path,body) {
   if(demoMode)return demoApi(path,body);
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),15000);
+  const timeout=setTimeout(()=>controller.abort(),120000);
   let response;
   try {
     response=await fetch(`https://crypto-investor-72f3.onrender.com/api${path}`,{
@@ -388,7 +406,7 @@ async function api(path,body) {
       signal:controller.signal
     });
   } catch(error) {
-    if(error.name==='AbortError') throw new Error('Сервер не ответил за 15 секунд. Проверь соединение и нажми «Повторить».');
+    if(error.name==='AbortError') throw new Error('Сервер не ответил за 2 минуты. Проверь соединение и нажми «Повторить».');
     throw new Error('Не удалось связаться с игровым сервером. Проверь интернет и попробуй ещё раз.');
   } finally {
     clearTimeout(timeout);
@@ -521,6 +539,7 @@ function updateConnectionStatus(){
 }
 function setConnectionStage(stage){
   connectionStage=stage;
+  const loadingStage=$('ciLoadingStage');if(loadingStage)loadingStage.textContent=stage+'…';
   updateConnectionStatus();
 }
 function stopConnectionTimer(){
@@ -528,6 +547,7 @@ function stopConnectionTimer(){
   connectionStartedAt=0;
 }
 async function start(){
+  showLoadingScreen();
   const tg=window.Telegram?.WebApp;
   // Демо включается только в обычном браузере. В Telegram никогда не подменяем
   // отсутствие initData локальной игрой: ждём данные и показываем точную ошибку.
@@ -537,6 +557,7 @@ async function start(){
     $('tapButton').disabled=false;
     renderAll();
     $('saveStatus').textContent='Демо-режим браузера. Для серверного аккаунта открой игру из Telegram.';
+    hideLoadingScreen();
     return;
   }
   demoMode=false;
@@ -597,6 +618,7 @@ async function start(){
     $('saveStatus').textContent='Аккаунт Telegram подключён · прогресс хранится на сервере ✓';
     $('saveStatus').style.cursor='';
     $('saveStatus').onclick=null;
+    hideLoadingScreen();
   }catch(e){
     stopConnectionTimer();
     token=null;isAdmin=false;adminRole=null;adminTelegramId=null;game=null;
@@ -604,6 +626,7 @@ async function start(){
     $('tapButton').disabled=true;
     $('saveStatus').textContent='Ошибка входа: '+(e.message||'не удалось авторизоваться')+' Нажми, чтобы повторить.';
     $('saveStatus').style.cursor='pointer';
+    hideLoadingScreen();
     $('saveStatus').onclick=()=>{
       $('saveStatus').onclick=null;
       $('saveStatus').textContent='Повторная попытка входа…';
