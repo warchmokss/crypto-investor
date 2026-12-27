@@ -368,3 +368,22 @@ button{touch-action:manipulation}
 main{display:block!important;}
 main>.page.active{display:block!important;visibility:visible!important;opacity:1!important;}
 main>.page:not(.active){display:none!important;}
+
+
+/* Экран приветствия на время подключения к игровому серверу */
+.ci-loading-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#173b5b 0%,#09182b 48%,#050d18 100%);color:#f5f8ff;transition:opacity .35s ease,visibility .35s ease}
+.ci-loading-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.ci-loading-card{width:min(100%,560px);text-align:center;padding:clamp(24px,6vw,48px);border:1px solid #6bb8ff35;border-radius:26px;background:linear-gradient(145deg,#10243aee,#091626f2);box-shadow:0 24px 80px #0008}
+.ci-loading-mark{width:64px;height:64px;margin:0 auto 20px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#f6d477,#bd852d);color:#172235;font-size:38px;font-weight:900;box-shadow:0 8px 28px #e6ad3b38}
+.ci-loading-eyebrow{margin:0 0 12px;color:#8fb6d8;font-size:11px;font-weight:800;letter-spacing:2px}
+.ci-loading-card h1{margin:0;font-size:clamp(27px,6vw,42px);line-height:1.15}
+.ci-loading-card h1 span{display:block;margin-top:7px;color:#f2c66e}
+.ci-loading-stage{margin:22px 0 12px;color:#dce8f5;font-weight:700}
+.ci-loading-progress{height:7px;overflow:hidden;border-radius:99px;background:#ffffff18}
+.ci-loading-progress i{display:block;width:35%;height:100%;border-radius:99px;background:linear-gradient(90deg,#e6ad3b,#fff0b0,#e6ad3b);animation:ciLoadingMove 1.5s ease-in-out infinite}
+@keyframes ciLoadingMove{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+.ci-loading-tip{margin-top:25px;padding:17px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff08}
+.ci-loading-tip-label{color:#e9bd62;font-size:10px;font-weight:900;letter-spacing:1.6px}
+.ci-loading-tip p{margin:8px 0 0;color:#d3dfed;line-height:1.55}
+.ci-loading-note{display:block;margin-top:18px;color:#91a7bd;line-height:1.5}
+@media(max-width:420px){.ci-loading-card{padding:25px 19px}.ci-loading-mark{width:56px;height:56px;font-size:32px}}
